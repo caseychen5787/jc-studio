@@ -283,6 +283,240 @@ body {
   gap: 0.75rem;
 }
 
+/* ---- Feedback ---- */
+
+.feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+  background: var(--bg-soft);
+  border-radius: 14px;
+}
+
+.feedback__prompt {
+  margin: 0;
+  font-weight: 700;
+}
+
+.feedback__reactions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.feedback__reaction {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0.4rem 0.7rem;
+  font-size: 1.4rem;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  transition:
+    transform 80ms ease,
+    border-color 120ms ease,
+    background 120ms ease;
+}
+
+.feedback__reaction:hover {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.feedback__reaction:active {
+  transform: scale(0.92);
+}
+
+.feedback__note {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.9rem;
+  color: var(--fg);
+  background: rgba(15, 23, 42, 0.6);
+}
+
+.feedback__note::placeholder {
+  color: var(--muted);
+}
+
+.feedback__note:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.feedback--done {
+  align-items: center;
+}
+
+.feedback__thanks {
+  margin: 0;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ---- Analytics dashboard ---- */
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.stats__toggle {
+  align-self: flex-start;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--fg);
+  background: var(--bg-soft);
+  cursor: pointer;
+}
+
+.stats__toggle:hover {
+  border-color: var(--accent);
+}
+
+.stats__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1rem;
+  background: var(--bg-soft);
+  border-radius: 14px;
+}
+
+.stats__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.stats__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 4rem;
+  padding: 0.4rem 0.6rem;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+}
+
+.stats__stat-value {
+  font-size: 1.3rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats__stat-label {
+  color: var(--muted);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.stats__sink {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.stats__cols {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+@media (min-width: 560px) {
+  .stats__cols {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.stats__heading {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.stats__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 12rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+}
+
+.stats__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.3rem 0.45rem;
+  background: rgba(15, 23, 42, 0.5);
+  border-radius: 8px;
+}
+
+.stats__time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats__name {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.stats__props,
+.stats__note {
+  color: var(--muted);
+  word-break: break-word;
+}
+
+.stats__reaction {
+  font-size: 1rem;
+}
+
+.stats__empty {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.stats__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.stats__btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+}
+
+.stats__btn:hover {
+  border-color: var(--accent);
+}
+
+.stats__btn--danger:hover {
+  border-color: var(--accent-2);
+  color: var(--accent-2);
+}
+
 .app__footer {
   margin-top: auto;
   text-align: center;
