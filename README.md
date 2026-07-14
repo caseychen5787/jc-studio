@@ -71,11 +71,60 @@ core rules portable across future titles.
   `base` path is derived from the repository name via `VITE_BASE_PATH` so the
   same build works on Pages and on a custom domain.
 
+### Live staging URL
+
+Every merge to `main` automatically builds and publishes to the public staging
+site:
+
+**https://caseychen5787.github.io/jc-studio/**
+
+No manual step is required after a merge — GitHub Actions builds `dist/` and
+deploys it to Pages. Watch a deploy with `gh run watch` or in the repo's
+**Actions** tab.
+
 ### One-time Pages setup
 
 In the GitHub repo, go to **Settings → Pages → Build and deployment → Source**
 and select **GitHub Actions**. The first push to `main` will then publish the
-live site.
+live site. _(Already configured for this repo.)_
+
+### Rollback
+
+The live site always reflects the latest successful deploy from `main`. To roll
+back to a known-good version:
+
+1. **Revert the bad commit (preferred, keeps history linear):**
+
+   ```bash
+   git revert <bad-commit-sha>   # or a range: <first>^..<last>
+   git push origin main
+   ```
+
+   The push re-runs `deploy.yml` and republishes the reverted state within a
+   couple of minutes.
+
+2. **Re-publish an older good commit without a revert (fast hotfix):**
+   Trigger the deploy workflow against a previous commit from the **Actions →
+   Deploy to GitHub Pages → Run workflow** menu, or from the CLI:
+
+   ```bash
+   gh workflow run deploy.yml --ref main
+   ```
+
+   To pin an exact prior build, reset `main` to the good SHA on a branch and
+   fast-forward, or `git revert` forward as in option 1 (avoid force-pushing
+   `main`).
+
+3. **Verify the rollback landed:**
+
+   ```bash
+   gh run watch                                    # follow the deploy
+   curl -s -o /dev/null -w '%{http_code}\n' \
+     https://caseychen5787.github.io/jc-studio/    # expect 200
+   ```
+
+Because each deploy fully replaces the published artifact, there is no partial
+state to clean up — a successful re-deploy is the rollback.
 
 ## License
 
