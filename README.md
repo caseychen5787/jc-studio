@@ -24,11 +24,31 @@ the studio's "portable core logic, thin UI" convention.
 | CI          | GitHub Actions — lint, typecheck, test, build |
 | Deploy      | GitHub Actions → GitHub Pages                 |
 
+## Prerequisites
+
+- **Node.js ≥ 20** (see `engines` in `package.json`) and npm ≥ 10 (bundled with
+  Node 20). Check with `node -v`.
+- **git** to clone the repo.
+
+No database, backend, or API keys are required — the app is a fully static
+client-side build.
+
 ## Getting started
 
+From clone to running app in three commands:
+
 ```bash
+git clone https://github.com/caseychen5787/jc-studio.git
+cd jc-studio
 npm install      # install dependencies
-npm run dev      # start the dev server (http://localhost:5173)
+npm run dev      # start the dev server → http://localhost:5173
+```
+
+Open http://localhost:5173 in a browser and the Merge game loads. Edits to
+`src/` hot-reload instantly. Before opening a PR, run the same checks CI does:
+
+```bash
+npm run lint && npm run typecheck && npm test && npm run build
 ```
 
 ## Scripts
@@ -65,6 +85,52 @@ src/
 New game/product logic should live under `src/game/` as **pure, testable
 modules**, with React components under `src/components/` staying thin. This keeps
 core rules portable across future titles.
+
+## Architecture
+
+The guiding principle is **portable core logic, thin UI** — the same pattern
+every future title should follow.
+
+```
+ ┌─────────────────────────────┐        ┌──────────────────────────────┐
+ │  src/game/merge.ts           │        │  src/components/MergeGame.tsx │
+ │  Pure rules engine           │        │  React view                   │
+ │  • Board = number[][]        │◀──────▶│  • keyboard / WASD / swipe    │
+ │  • move(board, dir) → result │  calls │  • animation + scoreboard     │
+ │  • newGame / spawnTile / …   │        │  • best score → localStorage  │
+ │  • no React, no DOM, no I/O  │        │  • no game rules of its own   │
+ └─────────────────────────────┘        └──────────────────────────────┘
+```
+
+- **`src/game/` is framework-free.** Functions are pure: given a `Board` and a
+  `Direction`, `move()` returns a new board, score gained, and whether anything
+  moved. Randomness is injected as an `Rng` argument so tests are deterministic.
+  This layer has no `import` from React and never touches the DOM or storage.
+- **`src/components/` is the only place with side effects** — reading input,
+  scheduling animation, and persisting the best score to `localStorage` (key
+  `jcmerge.best`, with a try/catch so private-mode/SSR degrade gracefully).
+- **No server.** Everything runs in the browser; `npm run build` emits a static
+  bundle to `dist/` that GitHub Pages serves. There is no runtime backend to
+  provision.
+- **Base path is build-time configurable** via `VITE_BASE_PATH` (see
+  `vite.config.ts`) so one build works both under `/<repo>/` on Pages and at `/`
+  on a custom domain.
+
+To add a new game, drop a pure module in `src/game/`, unit-test its rules, then
+write a thin component in `src/components/` that drives it.
+
+## Conventions
+
+- **TypeScript strict** everywhere; `npm run typecheck` must pass (CI enforces).
+- **Tests are colocated** next to the code they cover (`*.test.ts` /
+  `*.test.tsx`) and run under Vitest + jsdom. Prefer exhaustive unit tests on
+  pure `game/` logic over component tests.
+- **Formatting and linting are enforced by CI** — run `npm run format` and
+  `npm run lint` before pushing. Prettier config lives in `.prettierrc.json`.
+- **Branch → PR → merge to `main`.** CI (`ci.yml`) gates every PR; merging to
+  `main` auto-deploys (`deploy.yml`). Keep `main` releasable at all times.
+- **Conventional-style commit subjects** (`feat:`, `fix:`, `chore:`, `docs:`)
+  with the issue key in the subject or body, matching existing history.
 
 ## CI/CD
 
@@ -128,6 +194,20 @@ back to a known-good version:
 
 Because each deploy fully replaces the published artifact, there is no partial
 state to clean up — a successful re-deploy is the rollback.
+
+## Troubleshooting
+
+- **`npm run dev` says the port is in use** — Vite will pick the next free port
+  (e.g. 5174); use the URL it prints, or free 5173.
+- **Node version errors on `npm install`** — ensure `node -v` is ≥ 20; older
+  majors are unsupported. Use `nvm install 20 && nvm use 20`.
+- **Tests fail with a `NODE_ENV`/devDependency error in a locked-down or CI-like
+  shell** — the test scripts already wrap Vitest in `cross-env NODE_ENV=test`.
+  If dependencies were installed with `NODE_ENV=production`, reinstall dev deps
+  with `npm install --include=dev`.
+- **The deployed site 404s on assets** — the `VITE_BASE_PATH` didn't match the
+  serving path. Pages builds set it to `/<repo>/`; a custom domain should build
+  with `VITE_BASE_PATH=/`.
 
 ## License
 
