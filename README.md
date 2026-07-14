@@ -69,12 +69,18 @@ npm run lint && npm run typecheck && npm test && npm run build
 
 ```
 src/
-  App.tsx               App shell
+  App.tsx               App shell (fires the `load` event; mounts game + feedback + dashboard)
   main.tsx              React entry point
   index.css             Global styles / design tokens
   components/
     MergeGame.tsx       Merge game — thin React view (input, animation, persistence)
     MergeGame.test.tsx  Component tests
+    Feedback.tsx        Player feedback capture (emoji reaction + one-line note)
+    Feedback.test.tsx   Feedback → dashboard flow tests
+    StatsPanel.tsx      In-app analytics dashboard (events + feedback, toggle/?debug)
+  analytics/
+    analytics.ts        Dependency-free event tracker + feedback store
+    analytics.test.ts   Unit tests for the tracker/store
   game/
     merge.ts            Pure, framework-free game logic (slide/merge/spawn/win)
     merge.test.ts       Unit tests for the game rules
@@ -118,6 +124,30 @@ every future title should follow.
 
 To add a new game, drop a pure module in `src/game/`, unit-test its rules, then
 write a thin component in `src/components/` that drives it.
+
+## Analytics & feedback
+
+Because the site is static (no backend), telemetry is captured client-side by
+`src/analytics/analytics.ts` and fanned out three ways:
+
+1. **Console log** — every event is logged as `[analytics] <name> <props>`, so
+   you can watch engagement live in DevTools.
+2. **Local store** — events and feedback are persisted to `localStorage` as
+   bounded ring buffers, so they are retrievable after the fact.
+3. **Optional remote sink** — if `VITE_ANALYTICS_URL` is set at build time, each
+   event is also beaconed there via `navigator.sendBeacon` (falling back to
+   `fetch(..., { keepalive: true })`). The same call sites then feed a real
+   dashboard with **zero code changes**.
+
+Instrumented events: **`load`** (page open), **`start`** (each new game),
+**`complete`** (win/loss, with score + best tile), **`share`** (Share button),
+and **`feedback`**. Player feedback is an emoji reaction plus an optional
+one-line note (`src/components/Feedback.tsx`).
+
+Both acceptance signals are demonstrable in the browser without any server:
+open the **📊 Show analytics** panel (or load the page with `?debug`) to see the
+captured event stream and stored feedback, refresh, or clear it
+(`src/components/StatsPanel.tsx`).
 
 ## Conventions
 

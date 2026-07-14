@@ -10,6 +10,7 @@ import {
   type Board,
   type Direction,
 } from '../game/merge';
+import { track } from '../analytics/analytics';
 
 type Status = 'playing' | 'won' | 'lost';
 
@@ -69,7 +70,51 @@ export default function MergeGame() {
     setScore(0);
     setStatus('playing');
     setKeepGoing(false);
+    track('start', { size: DEFAULT_SIZE });
   }, []);
+
+  // "start" for the very first game of the session (`reset` covers later ones).
+  useEffect(() => {
+    track('start', { size: DEFAULT_SIZE, initial: true });
+  }, []);
+
+  // "complete" once per win/loss transition. A won-then-continued game that later
+  // ends fires a second complete (outcome "lost"), which is the intended signal.
+  const lastCompleted = useRef<Status | null>(null);
+  useEffect(() => {
+    if ((status === 'won' || status === 'lost') && lastCompleted.current !== status) {
+      lastCompleted.current = status;
+      track('complete', { outcome: status, score, maxTile: maxTile(board) });
+    } else if (status === 'playing') {
+      lastCompleted.current = null;
+    }
+  }, [status, score, board]);
+
+  // Share the current run: Web Share API where available, otherwise clipboard,
+  // with a graceful no-op fallback. Either way the `share` event is recorded.
+  const share = useCallback(async () => {
+    const highestTile = maxTile(board);
+    const url = typeof window !== 'undefined' ? window.location.href : '';
+    const text = `I scored ${score} in Merge (best tile ${highestTile})! Can you beat me?`;
+    let via = 'fallback';
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        await navigator.share({ title: 'Merge — J&C Studio', text, url });
+        via = 'web-share';
+      } else if (
+        typeof navigator !== 'undefined' &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === 'function'
+      ) {
+        await navigator.clipboard.writeText(`${text} ${url}`.trim());
+        via = 'clipboard';
+      }
+    } catch {
+      // User dismissed the share sheet or clipboard was blocked — still count intent.
+      via = 'cancelled';
+    }
+    track('share', { via, score, maxTile: highestTile, outcome: status });
+  }, [board, score, status]);
 
   const doMove = useCallback(
     (dir: Direction) => {
@@ -217,6 +262,9 @@ export default function MergeGame() {
                   <button type="button" className="merge__new" onClick={() => setKeepGoing(true)}>
                     Keep going
                   </button>
+                  <button type="button" className="merge__new merge__new--ghost" onClick={share}>
+                    Share
+                  </button>
                   <button type="button" className="merge__new merge__new--ghost" onClick={reset}>
                     New game
                   </button>
@@ -226,9 +274,14 @@ export default function MergeGame() {
               <>
                 <h2 className="merge__overlay-title">Game over</h2>
                 <p className="merge__overlay-sub">No moves left — your best tile was {highest}.</p>
-                <button type="button" className="merge__new" onClick={reset}>
-                  Try again
-                </button>
+                <div className="merge__overlay-actions">
+                  <button type="button" className="merge__new merge__new--ghost" onClick={share}>
+                    Share
+                  </button>
+                  <button type="button" className="merge__new" onClick={reset}>
+                    Try again
+                  </button>
+                </div>
               </>
             )}
           </div>
