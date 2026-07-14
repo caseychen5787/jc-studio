@@ -1,4 +1,4 @@
-import ReflexGame from './components/ReflexGame';
+import MergeGame from './components/MergeGame';
 
 export default function App() {
   return (
@@ -10,13 +10,10 @@ export default function App() {
         <p className="app__tagline">Interactive entertainment for the world.</p>
       </header>
 
-      <ReflexGame />
+      <MergeGame />
 
       <footer className="app__footer">
-        <p>
-          Founding scaffold · Vite + React + TypeScript · Tested with Vitest · Shipped via GitHub
-          Actions
-        </p>
+        <p>Merge · Vite + React + TypeScript · Tested with Vitest · Shipped via GitHub Actions</p>
       </footer>
     </main>
   );

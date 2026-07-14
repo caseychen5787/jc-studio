@@ -6,8 +6,11 @@ The founding monorepo-ready web/game scaffold for **J&C Studio**. It gives the
 team a fast, typed, tested foundation to prototype and ship interactive
 entertainment products.
 
-Ships with a tiny **Reflex** reaction-time mini-game as a living smoke test —
-proof that the toolchain (build, tests, CI/CD) works end to end.
+The first playable prototype is **Merge** — a juicy 2048-style sliding-tile
+game. Combine matching tiles to reach 2048 using arrow keys, WASD, or swipe.
+Its rules live as a pure, fully unit-tested module (`src/game/merge.ts`) with a
+thin React view (`src/components/MergeGame.tsx`), doubling as a living example of
+the studio's "portable core logic, thin UI" convention.
 
 ## Tech stack
 
@@ -50,11 +53,11 @@ src/
   main.tsx              React entry point
   index.css             Global styles / design tokens
   components/
-    ReflexGame.tsx      Demo mini-game (React state, timers, events)
-    ReflexGame.test.tsx Component tests
+    MergeGame.tsx       Merge game — thin React view (input, animation, persistence)
+    MergeGame.test.tsx  Component tests
   game/
-    scoring.ts          Pure, framework-free game logic
-    scoring.test.ts     Unit tests for scoring
+    merge.ts            Pure, framework-free game logic (slide/merge/spawn/win)
+    merge.test.ts       Unit tests for the game rules
   test/
     setup.ts            Test environment setup
 ```
